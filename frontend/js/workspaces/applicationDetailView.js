@@ -78,6 +78,7 @@ export function mountApplicationDetailView(root, applicationId) {
       });
       const backendActive = isBackendModeActive();
       let flashFeedback = null;
+      let mlRunningStage = null; // null | 'stage1' | 'stage2'
       let loadError = null;
       let showFinancialEditor = false;
       let simOpen = false;
@@ -299,8 +300,12 @@ export function mountApplicationDetailView(root, applicationId) {
                     ${
                       showMlButtons
                         ? `
-                          <button type="button" class="btn btn--outline btn--sm" id="runStage1Btn">Run Stage 1 (0.80)</button>
-                          <button type="button" class="btn btn--primary btn--sm" id="runStage2Btn">Run Stage 2 (0.30)</button>
+                          <button type="button" class="btn btn--outline btn--sm" id="runStage1Btn" ${mlRunningStage ? 'disabled' : ''}>
+                            ${mlRunningStage === 'stage1' ? 'Running Stage 1: Eligibility (RF)...' : 'Run Stage 1: Eligibility (0.80)'}
+                          </button>
+                          <button type="button" class="btn btn--primary btn--sm" id="runStage2Btn" ${mlRunningStage ? 'disabled' : ''}>
+                            ${mlRunningStage === 'stage2' ? 'Running Stage 2: Repayment Risk (LGBM)...' : 'Run Stage 2: Repayment Risk (0.30)'}
+                          </button>
                         `
                         : ''
                     }
@@ -460,11 +465,14 @@ export function mountApplicationDetailView(root, applicationId) {
                         !simOpen
                           ? `<p style="font-size: 0.82rem; color: var(--color-text-secondary);">Open the Scenario Simulator to compare baseline predictions against hypothetical input changes.</p>`
                           : `
-                        <div class="cluster" style="margin-bottom: 0.85rem;">
+                        <div class="cluster" style="margin-bottom: 0.65rem; justify-content: space-between; align-items: center;">
                           <div class="ws-segmented" role="group" aria-label="Simulation stage toggle">
-                            <button type="button" class="ws-segmented__btn${simState.stage === 'stage1' ? ' is-active' : ''}" data-sim-stage="stage1">Stage 1 (0.80 Proxy)</button>
-                            <button type="button" class="ws-segmented__btn${simState.stage === 'stage2' ? ' is-active' : ''}" data-sim-stage="stage2">Stage 2 (0.30 Risk)</button>
+                            <button type="button" class="ws-segmented__btn${simState.stage === 'stage1' ? ' is-active' : ''}" data-sim-stage="stage1">Stage 1: Eligibility (4 Features • 0.80)</button>
+                            <button type="button" class="ws-segmented__btn${simState.stage === 'stage2' ? ' is-active' : ''}" data-sim-stage="stage2">Stage 2: Repayment Risk (24 Features • 0.30)</button>
                           </div>
+                          <span class="app-count-badge">
+                            ${simState.stage === 'stage1' ? 'Active: Stage 1 Random Forest' : 'Active: Stage 2 LightGBM'}
+                          </span>
                         </div>
 
                         ${
@@ -552,7 +560,11 @@ export function mountApplicationDetailView(root, applicationId) {
                                 }
                                 <div class="cluster" style="margin-top: 0.75rem;">
                                   <button type="submit" class="btn btn--primary btn--sm" id="runSimBtn" ${simState.loading ? 'disabled' : ''}>
-                                    ${simState.loading ? 'Running Simulation...' : 'Run Simulation'}
+                                    ${
+                                      simState.loading
+                                        ? (simState.stage === 'stage1' ? 'Running What-If: Stage 1 Eligibility...' : 'Running What-If: Stage 2 Repayment Risk...')
+                                        : (simState.stage === 'stage1' ? 'Run What-If: Stage 1 Eligibility' : 'Run What-If: Stage 2 Repayment Risk')
+                                    }
                                   </button>
                                   <button type="button" class="btn btn--outline btn--sm" id="resetSimBtn" ${simState.loading ? 'disabled' : ''}>
                                     Reset Scenario
@@ -576,17 +588,18 @@ export function mountApplicationDetailView(root, applicationId) {
                                 const hypoPct = (Number(r.hypothetical.probability) * 100).toFixed(1);
                                 const deltaPp = (Number(r.probability_delta) * 100).toFixed(1);
                                 const deltaPrefix = Number(r.probability_delta) > 0 ? '+' : '';
+                                const stageLabel = simState.stage === 'stage1' ? 'Stage 1 Eligibility (RF)' : 'Stage 2 Repayment Risk (LGBM)';
                                 return `
                                   <div class="sim-compare-grid" aria-live="polite">
                                     <div class="sim-result-card">
-                                      <span class="sim-result-card__label">Original Baseline</span>
+                                      <span class="sim-result-card__label">Original Baseline — ${stageLabel}</span>
                                       <div class="sim-result-card__metric">${basePct}%</div>
                                       <div style="font-size: 0.78rem; color: var(--color-text-secondary);">
                                         <strong>${r.baseline.predicted_label}</strong> (Threshold ${r.threshold.toFixed(2)})
                                       </div>
                                     </div>
                                     <div class="sim-result-card sim-result-card--hypo">
-                                      <span class="sim-result-card__label">Hypothetical Scenario</span>
+                                      <span class="sim-result-card__label">Hypothetical Scenario — ${stageLabel}</span>
                                       <div class="sim-result-card__metric" style="color: var(--color-primary);">${hypoPct}%</div>
                                       <div style="font-size: 0.78rem; color: var(--color-text-secondary);">
                                         <strong>${r.hypothetical.predicted_label}</strong> (Threshold ${r.threshold.toFixed(2)})
@@ -690,17 +703,19 @@ export function mountApplicationDetailView(root, applicationId) {
                                   <td>
                                     <div class="cluster" style="gap: 0.35rem;">
                                       ${
-                                        perms.canUploadDocuments || perms.canVerifyDocuments
+                                        doc.status !== 'Verified' && (perms.canUploadDocuments || perms.canVerifyDocuments)
                                           ? `
                                             <input type="file" hidden data-doc-upload-input="${doc.id}">
-                                            <button type="button" class="ws-row-action" data-doc-upload-btn="${doc.id}">Upload</button>
+                                            <button type="button" class="ws-row-action" data-doc-upload-btn="${doc.id}">${doc.hasFile ? 'Replace' : 'Upload'}</button>
                                           `
                                           : ''
                                       }
                                       ${
                                         doc.hasFile
                                           ? `<button type="button" class="ws-row-action" data-doc-download-btn="${doc.id}" data-doc-filename="${doc.originalFilename || doc.name}">Download</button>`
-                                          : ''
+                                          : doc.status === 'Verified'
+                                            ? '<span style="font-size: 0.76rem; color: var(--color-text-muted);">Verified on file</span>'
+                                            : ''
                                       }
                                     </div>
                                   </td>
@@ -962,28 +977,40 @@ export function mountApplicationDetailView(root, applicationId) {
 
         // Live ML Stage 1 & Stage 2 actions
         outlet.querySelector('#runStage1Btn')?.addEventListener('click', async () => {
-          flashFeedback = { type: 'info', text: 'Running live Stage 1 proxy check...' };
+          if (mlRunningStage) return;
+          mlRunningStage = 'stage1';
+          flashFeedback = {
+            type: 'info',
+            text: 'Running Stage 1 Eligibility Screening (Random Forest • 4 features • threshold 0.80)...',
+          };
           renderDossier();
           const res = await runLiveStage1ApiCheckAsync(app);
+          mlRunningStage = null;
           const prob = res.response?.probabilities?.accepted_1;
           flashFeedback = res.ok
             ? {
                 type: 'success',
-                text: `Stage 1 assessed: ${prob != null ? `${(Number(prob) * 100).toFixed(1)}%` : 'Recorded'} (${res.response?.predicted_label || 'Completed'}).`,
+                text: `Stage 1 Eligibility Complete (Random Forest): ${prob != null ? `${(Number(prob) * 100).toFixed(1)}%` : 'Recorded'} acceptance proxy (${res.response?.predicted_label || 'Completed'} • Threshold 0.80 • Saved to MySQL).`,
               }
             : { type: 'error', text: res.error };
           renderDossier();
         });
 
         outlet.querySelector('#runStage2Btn')?.addEventListener('click', async () => {
-          flashFeedback = { type: 'info', text: 'Running live Stage 2 repayment risk check (24 features)...' };
+          if (mlRunningStage) return;
+          mlRunningStage = 'stage2';
+          flashFeedback = {
+            type: 'info',
+            text: 'Running Stage 2 Repayment Risk Assessment (LightGBM • 24 features • threshold 0.30)...',
+          };
           renderDossier();
           const res = await runLiveStage2ApiCheckAsync(app);
+          mlRunningStage = null;
           const prob = res.response?.probabilities?.charged_off_or_default_1;
           flashFeedback = res.ok
             ? {
                 type: 'success',
-                text: `Stage 2 assessed: ${prob != null ? `${(Number(prob) * 100).toFixed(1)}%` : 'Recorded'} (${res.response?.predicted_label || 'Completed'}).`,
+                text: `Stage 2 Repayment Risk Complete (LightGBM): ${prob != null ? `${(Number(prob) * 100).toFixed(1)}%` : 'Recorded'} default probability (${res.response?.predicted_label || 'Completed'} • Threshold 0.30 • Saved to MySQL).`,
               }
             : { type: 'error', text: res.error };
           renderDossier();

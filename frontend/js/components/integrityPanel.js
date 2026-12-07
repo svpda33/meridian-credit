@@ -104,7 +104,7 @@ export function renderIntegrityPanelMarkup({
           ${
             canRunCheck
               ? `<button type="button" class="btn btn--primary btn--sm" id="runIntegrityCheckBtn" ${loading ? 'disabled' : ''}>
-                  ${loading ? 'Running Check...' : 'Run Integrity Check'}
+                  ${loading ? 'Running 17 Integrity Rules...' : 'Run Integrity Check (17 Rules)'}
                 </button>`
               : ''
           }

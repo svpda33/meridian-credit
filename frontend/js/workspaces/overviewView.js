@@ -59,7 +59,9 @@ function initDashboardCharts(container, chartData = {}) {
 
   const riskSeries = chartData.riskSeries || DEMO_REPAYMENT_RISK_SERIES;
   const statusDist = chartData.statusDist || DEMO_STATUS_DISTRIBUTION;
-  const suffix = chartData.isLive ? 'illustrative snapshot' : 'demo';
+  const suffix = chartData.isLive
+    ? (chartData.isSnapshot ? 'illustrative snapshot' : 'assigned live')
+    : 'demo';
 
   const tooltipStyle = {
     backgroundColor: '#29222a',
@@ -71,23 +73,19 @@ function initDashboardCharts(container, chartData = {}) {
     bodyFont: CHART_FONT,
   };
 
-  // 1. Repayment Risk Overview Bar Chart (with Risk Bands / Weekly Intake toggle)
+  // 1. Weekly Application Intake Bar Chart
   if (riskCanvas) {
-    const initial = riskSeries.riskBands;
-    const getColors = (series) =>
-      series.values.map((_, idx) =>
-        series.flaggedFromIndex >= 0 && idx >= series.flaggedFromIndex ? '#8b1b41' : '#c9889e'
-      );
+    const intake = riskSeries.weeklyIntake;
 
     const riskChart = new ChartLib(riskCanvas, {
       type: 'bar',
       data: {
-        labels: initial.labels,
+        labels: intake.labels,
         datasets: [
           {
-            label: 'Sample Applications',
-            data: initial.values,
-            backgroundColor: getColors(initial),
+            label: 'Applications',
+            data: intake.values,
+            backgroundColor: '#8b1b41',
             borderRadius: 4,
             maxBarThickness: 40,
           },
@@ -115,43 +113,12 @@ function initDashboardCharts(container, chartData = {}) {
             beginAtZero: true,
             grid: { color: '#f1e7eb' },
             border: { display: false },
-            ticks: { color: '#8a808c', font: CHART_FONT },
+            ticks: { color: '#8a808c', font: CHART_FONT, precision: 0 },
           },
         },
       },
     });
     instances.push(riskChart);
-
-    const modeBtns = Array.from(container.querySelectorAll('[data-risk-chart-mode]'));
-    const titleEl = container.querySelector('#wsRiskTitle');
-    const subEl = container.querySelector('#wsRiskSubtitle');
-    const footEl = container.querySelector('#wsRiskFootNote');
-
-    modeBtns.forEach((btn) => {
-      const onClick = () => {
-        const key = btn.getAttribute('data-risk-chart-mode');
-        const series = riskSeries[key];
-        if (!series) return;
-
-        modeBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
-
-        riskChart.data.labels = series.labels;
-        riskChart.data.datasets[0].data = series.values;
-        riskChart.data.datasets[0].backgroundColor =
-          key === 'weeklyIntake' ? '#8b1b41' : getColors(series);
-        riskChart.update();
-
-        if (titleEl) titleEl.textContent = series.title;
-        if (subEl) subEl.textContent = series.subtitle;
-        if (footEl) footEl.textContent = series.footerNote;
-      };
-      btn.addEventListener('click', onClick);
-      cleanups.push(() => btn.removeEventListener('click', onClick));
-    });
   }
 
   // 2. Application Status Distribution Donut Chart
@@ -306,41 +273,126 @@ function buildOverviewViewModel(snapshotRes, liveApps, backendActive, loadError 
           { label: 'Requested Volume', value: formatCurrency(liveApps.reduce((s, a) => s + Number(a.requestedAmount || 0), 0)), tag: 'Live', meta: 'Sum of active MySQL records' },
         ];
 
+  const computeLiveRiskBands = (apps) => {
+    const counts = [0, 0, 0, 0, 0];
+    let scored = 0;
+    for (const app of apps || []) {
+      const prob = app.stage2Prediction?.probability;
+      if (prob == null || Number.isNaN(Number(prob))) continue;
+      const p = Number(prob);
+      scored += 1;
+      if (p < 0.1) counts[0] += 1;
+      else if (p < 0.2) counts[1] += 1;
+      else if (p < 0.3) counts[2] += 1;
+      else if (p < 0.45) counts[3] += 1;
+      else counts[4] += 1;
+    }
+    return { counts, scored };
+  };
+
+  const computeLiveIntake = (apps) => {
+    const byDate = new Map();
+    for (const app of apps || []) {
+      const iso = String(app.submittedAt || app.submissionDate || app.createdAt || '').slice(0, 10);
+      if (!iso) continue;
+      byDate.set(iso, (byDate.get(iso) || 0) + 1);
+    }
+    const sorted = Array.from(byDate.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-7);
+    if (sorted.length === 0) {
+      return { labels: ['No intake'], values: [0] };
+    }
+    return {
+      labels: sorted.map(([iso]) => {
+        const d = new Date(`${iso}T00:00:00`);
+        return Number.isNaN(d.getTime())
+          ? iso
+          : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      }),
+      values: sorted.map(([, cnt]) => cnt),
+    };
+  };
+
+  const computeLiveStatusDist = (apps) => {
+    const counts = new Map();
+    for (const app of apps || []) {
+      const st = app.status || 'Submitted';
+      counts.set(st, (counts.get(st) || 0) + 1);
+    }
+    const entries = Array.from(counts.entries());
+    if (entries.length === 0) {
+      return { labels: ['No applications'], values: [0] };
+    }
+    return {
+      labels: entries.map(([k]) => k),
+      values: entries.map(([, v]) => v),
+    };
+  };
+
+  const liveRisk = computeLiveRiskBands(liveApps);
+  const liveIntake = computeLiveIntake(liveApps);
+  const liveStatus = computeLiveStatusDist(liveApps);
+
   const riskSeries = {
     riskBands: {
       ...DEMO_REPAYMENT_RISK_SERIES.riskBands,
-      labels: payload?.repayment_risk_bands?.labels || DEMO_REPAYMENT_RISK_SERIES.riskBands.labels,
-      values: snapPresent && payload?.repayment_risk_bands?.values ? payload.repayment_risk_bands.values : [0, 0, 0, 0, 0],
+      subtitle: snapPresent
+        ? DEMO_REPAYMENT_RISK_SERIES.riskBands.subtitle
+        : `${liveRisk.scored} of ${liveApps.length} assigned applications scored by Stage 2 (0.30 review threshold).`,
+      labels: snapPresent && payload?.repayment_risk_bands?.labels
+        ? payload.repayment_risk_bands.labels
+        : DEMO_REPAYMENT_RISK_SERIES.riskBands.labels,
+      values: snapPresent && payload?.repayment_risk_bands?.values
+        ? payload.repayment_risk_bands.values
+        : liveRisk.counts,
     },
     weeklyIntake: {
       ...DEMO_REPAYMENT_RISK_SERIES.weeklyIntake,
-      labels: payload?.weekly_intake?.labels || DEMO_REPAYMENT_RISK_SERIES.weeklyIntake.labels,
-      values: snapPresent && payload?.weekly_intake?.values ? payload.weekly_intake.values : [0, 0, 0, 0, 0, 0, 0],
+      subtitle: snapPresent
+        ? DEMO_REPAYMENT_RISK_SERIES.weeklyIntake.subtitle
+        : `Submission volume across your ${liveApps.length} assigned applications in MySQL 8.`,
+      labels: snapPresent && payload?.weekly_intake?.labels
+        ? payload.weekly_intake.labels
+        : liveIntake.labels,
+      values: snapPresent && payload?.weekly_intake?.values
+        ? payload.weekly_intake.values
+        : liveIntake.values,
+      footerNote: snapPresent
+        ? DEMO_REPAYMENT_RISK_SERIES.weeklyIntake.footerNote
+        : 'Live MySQL 8 submission dates for your assigned applications.',
     },
   };
 
   const statusDist = {
     ...DEMO_STATUS_DISTRIBUTION,
-    labels: payload?.status_distribution?.labels || DEMO_STATUS_DISTRIBUTION.labels,
-    values: snapPresent && payload?.status_distribution?.values ? payload.status_distribution.values : [0, 0, 0, 0, 0],
+    subtitle: snapPresent
+      ? DEMO_STATUS_DISTRIBUTION.subtitle
+      : `Live status breakdown across your ${liveApps.length} assigned applications.`,
+    labels: snapPresent && payload?.status_distribution?.labels
+      ? payload.status_distribution.labels
+      : liveStatus.labels,
+    values: snapPresent && payload?.status_distribution?.values
+      ? payload.status_distribution.values
+      : liveStatus.values,
   };
 
   const recentRows = (liveApps || []).slice(0, 10).map((app) => {
-    const s1 = app.stage1Prediction?.probability;
-    const s2 = app.stage2Prediction?.probability;
+    const s1 = app.financial?.stage1ProxyProb ?? app.stage1Prediction?.probability;
+    const s2 = app.financial?.stage2DefaultProb ?? app.stage2Prediction?.probability;
+    const dtiVal = app.financial?.dtiPercent ?? app.financials?.dti;
+    const s2Flag = Boolean(app.financial?.stage2RiskFlag ?? app.stage2Prediction?.flagged);
     return {
       id: app.id,
       applicant: app.applicantName,
       state: app.state || '--',
       purpose: app.purpose || 'Loan',
       amount: app.requestedAmount || 0,
-      dti: app.financials?.dti != null ? `${Number(app.financials.dti).toFixed(1)}%` : '--',
+      dti: dtiVal != null ? `${Number(dtiVal).toFixed(1)}%` : '--',
       stage1Prob: s1 != null ? `${(Number(s1) * 100).toFixed(1)}%` : 'Pending',
-      stage1Verdict: app.stage1Prediction?.verdict || (s1 != null ? 'Stored' : 'Not Run'),
+      stage1Verdict: app.financial?.stage1ProxyLabel || app.stage1Prediction?.verdict || (s1 != null ? 'Stored' : 'Not Run'),
       stage2Risk: s2 != null ? `${(Number(s2) * 100).toFixed(1)}%` : 'Unavailable',
-      stage2Flag: Boolean(app.stage2Prediction?.flagged),
+      stage2Flag: s2Flag,
       status: app.status,
-      submitted: app.submittedAt ? String(app.submittedAt).slice(0, 10) : '--',
+      submitted: app.submittedAt ? String(app.submittedAt).slice(0, 10) : (app.submissionDate || '--'),
       note: app.officerSummary || 'Live MySQL application record. Open full dossier for complete evidence.',
     };
   });
@@ -353,16 +405,16 @@ function buildOverviewViewModel(snapshotRes, liveApps, backendActive, loadError 
     'Escalated for Manager Review',
   ]);
   const openQueueApps = (liveApps || []).filter((a) => queueStatuses.has(a.status));
-  const pendingQueue = openQueueApps.slice(0, 6).map((app) => ({
-    id: app.id,
-    applicant: app.applicantName,
-    amount: formatCurrency(app.requestedAmount || 0),
-    risk:
-      app.stage2Prediction?.probability != null
-        ? `Stage 2: ${(Number(app.stage2Prediction.probability) * 100).toFixed(1)}%`
-        : app.status,
-    reason: app.status,
-  }));
+  const pendingQueue = openQueueApps.slice(0, 6).map((app) => {
+    const s2 = app.financial?.stage2DefaultProb ?? app.stage2Prediction?.probability;
+    return {
+      id: app.id,
+      applicant: app.applicantName,
+      amount: formatCurrency(app.requestedAmount || 0),
+      risk: s2 != null ? `Stage 2: ${(Number(s2) * 100).toFixed(1)}%` : app.status,
+      reason: app.status,
+    };
+  });
 
   let snapshotNotice = `<strong>Live MySQL 8:</strong> ${liveApps.length} interactive applications; summary KPIs show the isolated ${snapshotRes?.record_count || 0}-record illustrative snapshot.`;
   if (loadError) {
@@ -373,6 +425,7 @@ function buildOverviewViewModel(snapshotRes, liveApps, backendActive, loadError 
 
   return {
     isLive: true,
+    isSnapshot: snapPresent,
     kpis,
     riskSeries,
     statusDist,
@@ -380,7 +433,9 @@ function buildOverviewViewModel(snapshotRes, liveApps, backendActive, loadError 
     pendingQueue,
     pendingOpenLabel: `${openQueueApps.length} Open`,
     snapshotNotice,
-    statusFootLabel: snapPresent ? `${snapshotRes.record_count} illustrative snapshot records` : '0 seeded overview snapshot records',
+    statusFootLabel: snapPresent
+      ? `${snapshotRes.record_count} illustrative snapshot records`
+      : `${liveApps.length} assigned applications`,
   };
 }
 
@@ -458,25 +513,21 @@ export function mountOverviewDashboard(root) {
               .join('')}
           </section>
 
-          <!-- 2. REPAYMENT RISK OVERVIEW & APPLICATION STATUS DISTRIBUTION -->
+          <!-- 2. WEEKLY APPLICATION INTAKE & APPLICATION STATUS DISTRIBUTION -->
           <section class="ws-charts-grid" aria-label="Portfolio analytics">
             <article class="ws-panel">
               <div class="ws-panel__header">
                 <div>
-                  <h2 class="ws-panel__title" id="wsRiskTitle">${model.riskSeries.riskBands.title}</h2>
-                  <p class="ws-panel__subtitle" id="wsRiskSubtitle">${model.riskSeries.riskBands.subtitle}</p>
-                </div>
-                <div class="ws-segmented" role="group" aria-label="Chart view toggle">
-                  <button type="button" class="ws-segmented__btn is-active" data-risk-chart-mode="riskBands" aria-pressed="true">Risk Bands</button>
-                  <button type="button" class="ws-segmented__btn" data-risk-chart-mode="weeklyIntake" aria-pressed="false">Weekly Intake</button>
+                  <h2 class="ws-panel__title" id="wsRiskTitle">${model.riskSeries.weeklyIntake.title}</h2>
+                  <p class="ws-panel__subtitle" id="wsRiskSubtitle">${model.riskSeries.weeklyIntake.subtitle}</p>
                 </div>
               </div>
               <div class="ws-chart-wrap">
-                <canvas id="wsRiskChart" aria-label="Repayment risk distribution bar chart"></canvas>
+                <canvas id="wsRiskChart" aria-label="Weekly application intake bar chart"></canvas>
               </div>
               <div class="ws-panel__foot">
-                <span id="wsRiskFootNote">${model.riskSeries.riskBands.footerNote}</span>
-                <span>${model.isLive ? 'Illustrative Snapshot (MySQL)' : 'Illustrative Demo'}</span>
+                <span id="wsRiskFootNote">${model.riskSeries.weeklyIntake.footerNote}</span>
+                <span>${model.isLive ? (model.isSnapshot ? 'Illustrative Snapshot (MySQL)' : 'Live Assigned Scope (MySQL)') : 'Illustrative Demo'}</span>
               </div>
             </article>
 
