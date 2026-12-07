@@ -247,7 +247,7 @@ async def download_document(
     document_id: int,
     actor: AuthenticatedActor = Depends(get_current_actor),
     db: AsyncSession = Depends(get_db_session),
-) -> FileResponse:
+) -> Response:
     return await get_document_download(
         db, app_code=app_code, document_id=document_id, actor=actor
     )

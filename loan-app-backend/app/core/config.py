@@ -28,8 +28,10 @@ class Settings(BaseSettings):
     # Consistent async MySQL 8 driver (mysql+aiomysql) — no sync driver mixing
     database_url: str | None = Field(default=None, alias="DATABASE_URL")
     test_database_url: str | None = Field(default=None, alias="TEST_DATABASE_URL")
-    db_pool_size: int = 10
-    db_max_overflow: int = 20
+    db_pool_size: int = Field(default=3, alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=2, alias="DB_MAX_OVERFLOW")
+    db_ssl_mode: Literal["disabled", "required"] = Field(default="disabled", alias="DB_SSL_MODE")
+    db_ssl_ca_path: str | None = Field(default=None, alias="DB_SSL_CA_PATH")
     db_echo: bool = False
 
     # JWT & Session settings (no hardcoded fallback secret in production)

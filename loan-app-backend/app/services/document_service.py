@@ -6,7 +6,7 @@ import hashlib
 from pathlib import Path
 import uuid
 
-from fastapi import HTTPException, UploadFile, status
+from fastapi import HTTPException, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,7 +18,7 @@ from app.core.rbac import (
     assert_application_read_access,
     assert_application_write_access,
 )
-from app.models.applications import ApplicationDocument, LoanApplication
+from app.models.applications import ApplicationDocument, ApplicationDocumentBlob, LoanApplication
 from app.models.governance import ApplicationStatusHistory, AuditLog
 from app.services.application_service import serialize_applications
 
@@ -89,16 +89,30 @@ async def upload_application_document(
         )
 
     ext = ALLOWED_MIME_TYPES[detected_mime]
-    storage_dir = Path(cfg.upload_storage_dir).resolve()
-    storage_dir.mkdir(parents=True, exist_ok=True)
-    storage_key = f"{app.application_code}_{doc.document_id}_{uuid.uuid4().hex}{ext}"
-    dest = (storage_dir / storage_key).resolve()
-    if dest.parent != storage_dir:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid storage path.")
-    dest.write_bytes(raw_bytes)
+    storage_key = f"db:{app.application_code}_{doc.document_id}_{uuid.uuid4().hex}{ext}"
 
     digest = hashlib.sha256(raw_bytes).hexdigest()
     now = utc_now()
+    existing_blob = (
+        await db.execute(
+            select(ApplicationDocumentBlob).where(
+                ApplicationDocumentBlob.document_id == doc.document_id
+            )
+        )
+    ).scalar_one_or_none()
+    if existing_blob is None:
+        db.add(
+            ApplicationDocumentBlob(
+                document_id=doc.document_id,
+                content_bytes=raw_bytes,
+                created_at=now,
+                updated_at=now,
+            )
+        )
+    else:
+        existing_blob.content_bytes = raw_bytes
+        existing_blob.updated_at = now
+
     doc.storage_key = storage_key
     doc.original_filename = Path(file.filename or f"document{ext}").name[:255]
     doc.mime_type = detected_mime
@@ -139,7 +153,7 @@ async def get_document_download(
     document_id: int,
     actor: AuthenticatedActor,
     settings: Settings | None = None,
-) -> FileResponse:
+) -> Response:
     cfg = settings or get_settings()
     app = (
         await db.execute(
@@ -165,6 +179,25 @@ async def get_document_download(
     if doc is None or not doc.storage_key:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Uploaded document file not found.")
 
+    blob = (
+        await db.execute(
+            select(ApplicationDocumentBlob).where(
+                ApplicationDocumentBlob.document_id == doc.document_id
+            )
+        )
+    ).scalar_one_or_none()
+    safe_filename = (doc.original_filename or doc.storage_key).replace('"', "").replace("\r", "").replace("\n", "")
+    if blob is not None:
+        return Response(
+            content=blob.content_bytes,
+            media_type=doc.mime_type or "application/octet-stream",
+            headers={
+                "Content-Disposition": f'attachment; filename="{safe_filename}"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    # Backward-compatible fallback for pre-existing local filesystem dev uploads
     storage_dir = Path(cfg.upload_storage_dir).resolve()
     file_path = (storage_dir / doc.storage_key).resolve()
     if file_path.parent != storage_dir or not file_path.is_file():
@@ -173,7 +206,7 @@ async def get_document_download(
     return FileResponse(
         path=str(file_path),
         media_type=doc.mime_type or "application/octet-stream",
-        filename=doc.original_filename or doc.storage_key,
+        filename=safe_filename,
         headers={"X-Content-Type-Options": "nosniff"},
     )
 

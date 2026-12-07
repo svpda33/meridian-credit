@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
+import ssl
+from typing import Any
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -34,6 +36,18 @@ def ensure_utc(dt: datetime | None) -> datetime | None:
     return dt.astimezone(timezone.utc)
 
 
+def build_db_connect_args(settings: Settings | None = None) -> dict[str, Any]:
+    """Return aiomysql connect_args enforcing strict TLS when DB_SSL_MODE=required."""
+    cfg = settings or get_settings()
+    if cfg.db_ssl_mode != "required":
+        return {}
+    cafile = cfg.db_ssl_ca_path.strip() if cfg.db_ssl_ca_path else None
+    ssl_ctx = ssl.create_default_context(cafile=cafile or None)
+    ssl_ctx.check_hostname = True
+    ssl_ctx.verify_mode = ssl.CERT_REQUIRED
+    return {"ssl": ssl_ctx}
+
+
 def build_async_engine(database_url: str, settings: Settings | None = None) -> AsyncEngine:
     cfg = settings or get_settings()
     engine = create_async_engine(
@@ -43,6 +57,7 @@ def build_async_engine(database_url: str, settings: Settings | None = None) -> A
         max_overflow=cfg.db_max_overflow,
         pool_pre_ping=True,
         pool_recycle=1800,
+        connect_args=build_db_connect_args(cfg),
     )
     # SQLAlchemy 2.0.40 + PyMySQL>=1.1 compatibility: ensure pool_pre_ping calls ping(False)
     # because AsyncAdapt_aiomysql_connection.ping(self, reconnect) requires reconnect arg.

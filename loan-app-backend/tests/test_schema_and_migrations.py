@@ -23,7 +23,7 @@ from app.models.governance import ManagerDecision
 from app.models.identity import Institution, Role, User
 
 
-EXPECTED_21_TABLES = {
+EXPECTED_TABLES = {
     "institutions",
     "roles",
     "permissions",
@@ -33,6 +33,7 @@ EXPECTED_21_TABLES = {
     "loan_applications",
     "applicant_financial_profiles",
     "application_documents",
+    "application_document_blobs",
     "application_assignments",
     "internal_notes",
     "model_predictions",
@@ -49,7 +50,7 @@ EXPECTED_21_TABLES = {
 
 
 @pytest.mark.asyncio
-async def test_mysql8_connection_and_exact_21_tables(db_session: AsyncSession) -> None:
+async def test_mysql8_connection_and_exact_22_tables(db_session: AsyncSession) -> None:
     ver = str((await db_session.execute(text("SELECT VERSION()"))).scalar_one())
     assert ver.startswith("8.")
 
@@ -63,8 +64,8 @@ async def test_mysql8_connection_and_exact_21_tables(db_session: AsyncSession) -
             )
         ).scalars().all()
     )
-    assert len(tables) == 21
-    assert tables == EXPECTED_21_TABLES
+    assert len(tables) == 22
+    assert tables == EXPECTED_TABLES
 
 
 @pytest.mark.asyncio
@@ -99,7 +100,7 @@ async def test_alembic_downgrade_and_upgrade_roundtrip(
                 )
             ).scalars().all()
         )
-        assert restored == EXPECTED_21_TABLES
+        assert restored == EXPECTED_TABLES
 
 
 @pytest.mark.asyncio

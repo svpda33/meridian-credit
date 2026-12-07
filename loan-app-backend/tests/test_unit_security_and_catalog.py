@@ -216,3 +216,30 @@ def test_initial_admin_bootstrap_rejects_short_password_without_echoing_it() -> 
             },
         )
     assert "short-pass" not in str(exc.value)
+
+
+def test_db_tls_connect_args_and_conservative_pool_defaults() -> None:
+    import ssl
+    from app.core.database import build_db_connect_args
+
+    local_cfg = Settings(
+        JWT_SECRET_KEY=secrets.token_hex(32),
+        DATABASE_URL="mysql+aiomysql://u:p@127.0.0.1:3306/meridian_credit_dev",
+        DB_SSL_MODE="disabled",
+    )
+    assert local_cfg.db_pool_size == 3
+    assert local_cfg.db_max_overflow == 2
+    assert build_db_connect_args(local_cfg) == {}
+
+    prod_cfg = Settings(
+        environment="production",
+        JWT_SECRET_KEY=secrets.token_hex(32),
+        DATABASE_URL="mysql+aiomysql://u:p@example.db.enzonic.com:3306/main",
+        DB_SSL_MODE="required",
+    )
+    connect_args = build_db_connect_args(prod_cfg)
+    assert "ssl" in connect_args
+    ctx = connect_args["ssl"]
+    assert isinstance(ctx, ssl.SSLContext)
+    assert ctx.check_hostname is True
+    assert ctx.verify_mode == ssl.CERT_REQUIRED

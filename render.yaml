@@ -3,14 +3,10 @@ services:
     name: meridian-credit-api
     runtime: python
     rootDir: loan-app-backend
-    plan: 0.5c-512mb
+    plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --loop asyncio
     healthCheckPath: /health
-    disk:
-      name: meridian-credit-documents
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: ENVIRONMENT
         value: production
@@ -18,6 +14,12 @@ services:
         value: "false"
       - key: DATABASE_URL
         sync: false
+      - key: DB_SSL_MODE
+        value: required
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: COOKIE_SECURE
@@ -28,8 +30,6 @@ services:
         sync: false
       - key: ML_API_BASE_URL
         value: https://loan-risk-api-g7ij.onrender.com
-      - key: UPLOAD_STORAGE_DIR
-        value: /var/data/uploads
       - key: ALLOW_DEMO_SEED
         value: "false"
 

@@ -31,10 +31,10 @@ __pycache__/
 loan-app-backend/var/
 
 # Render build output and local ML research artifacts
-frontend/dist/
-Datasets/
-models/
-loan-risk-api/
+/frontend/dist/
+/Datasets/
+/models/
+/loan-risk-api/
 
 # Notebook-generated checkpoints
 notebooks/.ipynb_checkpoints/
