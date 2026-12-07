@@ -31,6 +31,7 @@ from app.services.demo_seed_catalog import (
     INTERACTIVE_DEMO_APPLICATIONS_14,
     OVERVIEW_SNAPSHOT_148,
 )
+from app.services.admin_bootstrap_service import build_initial_admin_payload
 from app.services.ml_client_service import _validate_ml_response
 
 
@@ -178,3 +179,40 @@ def test_ml_response_validation_rejects_malformed_upstream_data() -> None:
             "https://ml.example/predict/stage1",
         )
     assert exc.value.status_code == 502
+
+
+def test_initial_admin_bootstrap_is_production_only_and_validates_temporary_inputs() -> None:
+    env = {
+        "BOOTSTRAP_ADMIN_EMAIL": "  FIRST.ADMIN@EXAMPLE.COM ",
+        "BOOTSTRAP_ADMIN_FULL_NAME": " First Admin ",
+        "BOOTSTRAP_ADMIN_PASSWORD": "A-safe-temporary-password",
+    }
+    with pytest.raises(RuntimeError, match="only allowed in production"):
+        build_initial_admin_payload(_settings(), env)
+
+    production_settings = Settings(
+        environment="production",
+        JWT_SECRET_KEY=secrets.token_hex(32),
+        DATABASE_URL="mysql+aiomysql://u:p@127.0.0.1:3306/meridian_credit_dev",
+    )
+    payload = build_initial_admin_payload(production_settings, env)
+    assert str(payload.email) == "first.admin@example.com"
+    assert payload.full_name == "First Admin"
+    assert payload.role_key == "admin"
+
+
+def test_initial_admin_bootstrap_rejects_short_password_without_echoing_it() -> None:
+    with pytest.raises(RuntimeError) as exc:
+        build_initial_admin_payload(
+            Settings(
+                environment="production",
+                JWT_SECRET_KEY=secrets.token_hex(32),
+                DATABASE_URL="mysql+aiomysql://u:p@127.0.0.1:3306/meridian_credit_dev",
+            ),
+            {
+                "BOOTSTRAP_ADMIN_EMAIL": "first.admin@example.com",
+                "BOOTSTRAP_ADMIN_FULL_NAME": "First Admin",
+                "BOOTSTRAP_ADMIN_PASSWORD": "short-pass",
+            },
+        )
+    assert "short-pass" not in str(exc.value)

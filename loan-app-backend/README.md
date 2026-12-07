@@ -57,3 +57,7 @@ The root `render.yaml` deploys this API as a Python web service and runs `alembi
 Provide a production MySQL 8 database hosted outside Render and configure `DATABASE_URL` as `mysql+aiomysql://USER:PASSWORD@HOST:PORT/DATABASE`. The MySQL server must accept connections from Render and the app user should have only the required application and migration privileges. URL-encode reserved characters in the username or password.
 
 Set `CORS_ALLOWED_ORIGINS` to the exact HTTPS origin of the deployed frontend. Render generates `JWT_SECRET_KEY`; production cookies are secure. Uploaded applicant documents require the Blueprint's persistent disk mounted at `/var/data/uploads`. Render's managed Blueprint database resource is PostgreSQL and cannot replace this MySQL database.
+
+### One-Time Initial Admin Provisioning
+
+Migrations intentionally create schema only. After the first API deploy completes, temporarily configure `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_FULL_NAME`, and `BOOTSTRAP_ADMIN_PASSWORD` on the API service, then run `python scripts/bootstrap_admin.py` from its shell. The password must be 12–128 characters. This production-only command uses a MySQL advisory lock, refuses to run if any admin already exists, and transactionally provisions only required role/permission metadata, the initial admin, and an audit event; it does not seed demo accounts or applications. Remove the temporary bootstrap variables immediately after success. Do not use the demo seeder in production.
