@@ -1,0 +1,467 @@
+/* ==========================================================================
+   Meridian Credit — Stage 3 Decision Review Module Styles
+   Queue Tabs, Priority Badges, Risk/Policy Evidence, Manager Confirmation Rail
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Queue Tabs & Filter Bar
+   -------------------------------------------------------------------------- */
+.dr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.75rem;
+}
+
+.dr-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.dr-tab:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dr-tab.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.dr-tab__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--color-surface-active-nav);
+  color: var(--color-primary);
+}
+
+.dr-tab.is-active .dr-tab__count {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: var(--color-text-inverse);
+}
+
+.dr-filters {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.5fr) repeat(4, minmax(130px, 1fr)) auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+/* Compact 8-Column Decision Queue Table Fit (Zero Desktop Clipping at 1440px) */
+.dr-queue-table {
+  width: 100%;
+  min-width: 820px;
+}
+
+.dr-queue-table th {
+  white-space: normal;
+  line-height: 1.25;
+  padding: 0.65rem 0.45rem;
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+}
+
+.dr-queue-table td {
+  white-space: normal;
+  padding: 0.7rem 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.dr-queue-table td:nth-child(1),
+.dr-queue-table td:nth-child(4),
+.dr-queue-table td:nth-child(5),
+.dr-queue-table td:last-child {
+  white-space: nowrap;
+}
+
+.dr-queue-table th:first-child,
+.dr-queue-table td:first-child {
+  padding-left: 0.35rem;
+}
+
+.dr-queue-table th:last-child,
+.dr-queue-table td:last-child {
+  padding-right: 0.35rem;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   2. Priority, Policy, Risk & Decision Outcome Badges
+   -------------------------------------------------------------------------- */
+.dr-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.58rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.dr-pill--priority-high {
+  background-color: var(--color-status-danger-bg);
+  color: var(--color-primary);
+}
+
+.dr-pill--priority-elevated {
+  background-color: var(--color-status-warning-bg);
+  color: var(--color-status-warning);
+}
+
+.dr-pill--priority-standard {
+  background-color: var(--color-status-neutral-bg);
+  color: var(--color-status-neutral);
+}
+
+.dr-pill--pass,
+.dr-pill--approved {
+  background-color: var(--color-status-success-bg);
+  color: var(--color-status-success);
+}
+
+.dr-pill--review,
+.dr-pill--returned {
+  background-color: var(--color-status-warning-bg);
+  color: var(--color-status-warning);
+}
+
+.dr-pill--warning,
+.dr-pill--rejected {
+  background-color: var(--color-status-danger-bg);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Model Prediction vs. Human Decision Separation & Live API Check
+   -------------------------------------------------------------------------- */
+.dr-model-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.dr-model-box {
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dr-model-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.dr-model-box__title {
+  font-size: 0.78rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dr-model-box__source {
+  font-size: 0.68rem;
+  font-weight: var(--weight-semibold);
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.dr-model-box__metric {
+  font-size: 1.5rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.dr-model-box__metric--flagged {
+  color: var(--color-primary);
+}
+
+.dr-model-box__meta {
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.dr-model-disclaimer {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-active-nav);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  font-size: 0.77rem;
+  line-height: 1.48;
+  color: var(--color-text-secondary);
+}
+
+.dr-live-api-box {
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.dr-live-api-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.dr-live-api-result {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border-subtle);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+/* Compact Policy Checks Grid */
+.dr-policy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.dr-policy-table th,
+.dr-policy-table td {
+  padding: 0.58rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-subtle);
+  vertical-align: top;
+}
+
+.dr-policy-table th {
+  font-size: 0.69rem;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.dr-policy-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. Officer Recommendation Highlight & Missing Evidence Alert
+   -------------------------------------------------------------------------- */
+.dr-rec-callout {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dr-warning-list {
+  margin: 0.35rem 0 0 1.1rem;
+  padding: 0;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Manager Decision Action Panel & Two-Step Confirmation
+   -------------------------------------------------------------------------- */
+.dr-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.dr-action-buttons__full {
+  grid-column: 1 / -1;
+}
+
+.btn--approve {
+  background-color: var(--color-status-success);
+  color: var(--color-text-inverse);
+  border: 1px solid var(--color-status-success);
+}
+
+.btn--approve:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.btn--reject {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  border: 1px solid var(--color-primary);
+}
+
+.btn--reject:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.dr-confirm-panel {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dr-confirm-panel__title {
+  font-size: 0.84rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+.dr-confirm-panel__summary {
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--color-text-secondary);
+}
+
+.dr-ack-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-status-warning-bg);
+  border: 1px solid rgba(154, 85, 6, 0.28);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--color-status-warning);
+  cursor: pointer;
+}
+
+.dr-ack-box input[type='checkbox'] {
+  margin-top: 2px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.dr-locked-notice {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* Decision History Cards */
+.dr-decision-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dr-decision-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.dr-decision-card__transition {
+  font-size: 0.72rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.dr-decision-card__rationale {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-main);
+}
+
+.dr-decision-card__meta {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.dr-audit-disclosure {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border-subtle);
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. Responsive Rules (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .dr-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .dr-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dr-model-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dr-action-buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dr-tab {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+}

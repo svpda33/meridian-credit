@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Meridian Credit — Audit Trail & Live MySQL 8 Database Demonstration Styles
+   Uses existing Meridian Credit tokens & institutional CIBC-inspired aesthetic
+   ========================================================================== */
+
+.aud-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.aud-op-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.aud-op-pill--CREATE {
+  background-color: var(--color-status-success-bg);
+  color: var(--color-status-success);
+}
+
+.aud-op-pill--UPDATE,
+.aud-op-pill--ASSIGN,
+.aud-op-pill--VERIFY {
+  background-color: var(--color-status-warning-bg);
+  color: var(--color-status-warning);
+}
+
+.aud-op-pill--DECISION,
+.aud-op-pill--DELETE {
+  background-color: var(--color-status-danger-bg);
+  color: var(--color-primary);
+}
+
+.aud-diff-box {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.38rem 0.55rem;
+  max-width: 340px;
+  overflow-wrap: anywhere;
+}
+
+.aud-entity-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.aud-user-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr)) auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.aud-status-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.aud-log-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) minmax(180px, 1fr) auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+@media (max-width: 1180px) {
+  .aud-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aud-user-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .aud-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aud-user-form,
+  .aud-log-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

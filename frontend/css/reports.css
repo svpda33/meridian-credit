@@ -1,0 +1,357 @@
+/* ==========================================================================
+   Meridian Credit — Stage 4 Reports & Analytics Stylesheet
+   CIBC-Inspired Institutional Reporting Panels, Filter Bar, Charts & Matrices
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Global Report Filter Bar & Scope Disclosures
+   -------------------------------------------------------------------------- */
+.rep-filters-panel {
+  gap: 0.9rem;
+}
+
+.rep-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 0.95fr)) repeat(3, minmax(150px, 1fr)) auto;
+  gap: 0.7rem;
+  align-items: end;
+}
+
+.rep-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+}
+
+.rep-preset-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rep-preset-btn {
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: 0.73rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.rep-preset-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.rep-preset-btn.is-active {
+  background-color: var(--color-surface-active-nav);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   2. Portfolio Overview KPI Grid (5 Restrained Banking Metrics)
+   -------------------------------------------------------------------------- */
+.rep-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.rep-kpi-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.05rem 1.15rem;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.rep-kpi-card--accent {
+  border-top: 3px solid var(--color-primary);
+}
+
+.rep-kpi-card__value {
+  font-size: 1.48rem;
+  font-weight: var(--weight-extrabold);
+  color: var(--color-text-main);
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+}
+
+.rep-kpi-card__sub {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   3. Section Headers & 2-Column Analytical Grids
+   -------------------------------------------------------------------------- */
+.rep-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rep-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.rep-section__title {
+  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+}
+
+.rep-section__desc {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.rep-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.rep-chart-wrap {
+  position: relative;
+  height: 250px;
+  width: 100%;
+}
+
+.rep-empty-chart {
+  height: 220px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-border-strong);
+  background-color: var(--color-bg-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.25rem;
+  gap: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.825rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Credit Risk Analytics Cards & Model vs Decision Comparison Table
+   -------------------------------------------------------------------------- */
+.rep-risk-summary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.rep-model-summary {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rep-model-summary__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.rep-model-summary__label {
+  font-size: 0.76rem;
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-main);
+}
+
+.rep-model-summary__nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding-top: 0.35rem;
+}
+
+.rep-stat-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.rep-stat-mini__label {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.rep-stat-mini__val {
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.rep-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.rep-matrix-table th,
+.rep-matrix-table td {
+  padding: 0.65rem 0.55rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-variant-numeric: tabular-nums;
+  vertical-align: top;
+}
+
+.rep-matrix-table th {
+  font-size: 0.69rem;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.rep-matrix-table th.is-num,
+.rep-matrix-table td.is-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rep-matrix-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Operational Performance Strip & Officer Workload Table
+   -------------------------------------------------------------------------- */
+.rep-ops-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.rep-ops-cell {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.rep-ops-cell__label {
+  font-size: 0.7rem;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.rep-ops-cell__val {
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.rep-ops-cell__meta {
+  font-size: 0.73rem;
+  color: var(--color-text-secondary);
+}
+
+/* Access Denied Panel (Applicant Role) */
+.rep-denied-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 720px;
+}
+
+/* Backend Integration Disclosure Note */
+.rep-arch-note {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   6. Responsive Breakpoints (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .rep-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rep-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rep-grid-2,
+  .rep-risk-summary-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rep-ops-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .rep-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rep-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rep-model-summary__nums {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rep-ops-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rep-chart-wrap {
+    height: 220px;
+  }
+}

@@ -1,0 +1,36 @@
+# Python environments, caches, and local configuration
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+
+# Local databases, dumps, logs, and applicant uploads
+*.db
+*.sqlite*
+*.dump
+*.sql
+*.sql.gz
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.pdf
+*.csv
+*.xls
+*.xlsx
+!loan-app-backend/scripts/setup_local_mysql.sql
+loan-app-backend/var/
+
+# Render build output and local ML research artifacts
+frontend/dist/
+Datasets/
+models/
+loan-risk-api/
+
+# Notebook-generated checkpoints
+notebooks/.ipynb_checkpoints/

@@ -1,0 +1,947 @@
+/* ==========================================================================
+   Meridian Credit — Landing Page & Login Page Styles
+   Faithful reproduction of Master UI Reference
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Landing Page — Top Navigation Bar
+   -------------------------------------------------------------------------- */
+.landing-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.landing-nav.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom-color: var(--color-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.landing-nav__inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.landing-nav__brand {
+  justify-self: start;
+}
+
+.landing-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.landing-nav__link {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-main);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.landing-nav__link:hover,
+.landing-nav__link.is-active {
+  color: var(--color-primary);
+}
+
+.landing-nav__actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.landing-nav__mobile-btn {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: rgba(255, 255, 255, 0.78);
+  color: var(--color-text-main);
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-nav__mobile-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   2. Landing Page — Seamless Architectural Building Hero (Balanced Size)
+   -------------------------------------------------------------------------- */
+.landing-hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: calc(var(--header-height) + var(--space-8));
+  padding-bottom: var(--space-16);
+  background-color: #faf3f6;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(250, 243, 246, 0.92) 0%,
+      rgba(249, 236, 241, 0.72) 16%,
+      rgba(248, 224, 234, 0) 30%
+    ),
+    linear-gradient(
+      95deg,
+      rgba(250, 245, 247, 0.96) 0%,
+      rgba(250, 243, 246, 0.88) 42%,
+      rgba(249, 232, 239, 0.28) 58%,
+      rgba(246, 211, 224, 0) 76%
+    ),
+    url('../assets/images/hero-building.jpg'),
+    linear-gradient(112deg, #faf7f8 0%, #fcf2f6 52%, #f4cedd 100%);
+  background-repeat: no-repeat;
+  background-position: left top, left top, right bottom, center;
+  background-size: 100% 100%, 100% 100%, auto 84%, 100% 100%;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Subtle concentric architectural arcs matching reference */
+.landing-hero::before,
+.landing-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.landing-hero::before {
+  width: 720px;
+  height: 720px;
+  right: 2%;
+  top: -110px;
+  border: 1px solid rgba(139, 27, 65, 0.06);
+  background: radial-gradient(circle, rgba(243, 196, 214, 0.14) 0%, rgba(243, 196, 214, 0) 68%);
+}
+
+.landing-hero::after {
+  width: 480px;
+  height: 480px;
+  right: 11%;
+  top: 48px;
+  border: 1px solid rgba(139, 27, 65, 0.05);
+}
+
+.landing-hero__container {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-hero__content {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.landing-hero__eyebrow {
+  font-size: 0.78rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.landing-hero__title {
+  font-size: var(--text-hero);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--color-text-main);
+}
+
+.landing-hero__subtitle {
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  color: var(--color-text-secondary);
+  max-width: 440px;
+}
+
+.landing-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.65rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. Landing Page — Concise Supporting Bands (About, Features, Contact)
+   -------------------------------------------------------------------------- */
+.landing-band {
+  padding-block: 4.5rem;
+  background-color: var(--color-bg-main);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.landing-band--white {
+  background-color: var(--color-surface);
+}
+
+.landing-band__header {
+  max-width: 620px;
+  margin-bottom: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.landing-band__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.landing-band__title {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+}
+
+.landing-band__desc {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+.landing-pillar-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.landing-pillar-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.landing-pillar-card__tag {
+  padding: 0.28rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-active-nav);
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: var(--weight-semibold);
+}
+
+.landing-pillar-card__tech {
+  font-size: 0.72rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.landing-pillar-card__title {
+  font-size: 1.0625rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+}
+
+.landing-pillar-card__desc {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.landing-pillar-card__stat {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.8rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+}
+
+.landing-contact-card {
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.landing-footer {
+  padding-block: var(--space-6);
+  background-color: var(--color-surface);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.landing-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   4. Login Page — Axis Bank-Inspired Institutional Portal (Reversed L↔R)
+      Top burgundy-ribbon bar | Left: Showcase & Photo | Right: White Login Card
+   -------------------------------------------------------------------------- */
+.portal-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, #f6f3f5 0%, #faf7f8 55%, #f8eaf0 100%);
+}
+
+/* Top Institutional Banking Header Ribbon */
+.portal-topbar {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+}
+
+.portal-topbar__stripe {
+  height: 6px;
+  background-color: var(--color-primary);
+}
+
+.portal-topbar__main {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+}
+
+.portal-topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.portal-topbar__brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.portal-topbar__ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: 0.55rem 1.35rem 0.55rem 1rem;
+  border-radius: 0 0 18px 0;
+  margin-top: -1px;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.portal-topbar__ribbon:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.portal-topbar__symbol {
+  width: 22px;
+  height: 22px;
+  filter: brightness(0) invert(1);
+}
+
+.portal-topbar__brand-name {
+  font-size: 0.84rem;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 0.08em;
+  color: var(--color-text-inverse);
+  white-space: nowrap;
+}
+
+.portal-topbar__divider {
+  width: 1px;
+  height: 22px;
+  background-color: var(--color-border-strong);
+}
+
+.portal-topbar__portal-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.portal-topbar__portal-label strong {
+  font-size: 1.05rem;
+  font-weight: var(--weight-bold);
+  font-style: italic;
+  color: var(--color-primary);
+}
+
+.portal-topbar__portal-label span {
+  font-size: 0.78rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.portal-topbar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.portal-topbar__link {
+  font-size: 0.84rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.portal-topbar__link:hover {
+  color: var(--color-primary);
+}
+
+.portal-topbar__back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-main);
+  transition: border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+.portal-topbar__back-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Main Reversed Two-Column Grid (Left: Showcase | Right: Login Card) */
+.portal-main {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-10);
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(410px, 456px);
+  align-items: center;
+  gap: var(--space-12);
+}
+
+/* Left Column: Showcase & Contained Photo */
+.portal-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.portal-showcase__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 580px;
+}
+
+.portal-showcase__welcome {
+  font-size: 1rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.portal-showcase__heading {
+  font-size: clamp(2rem, 3vw, 2.65rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.13;
+  letter-spacing: -0.025em;
+  color: var(--color-text-main);
+}
+
+.portal-showcase__heading-accent {
+  color: var(--color-primary);
+}
+
+.portal-showcase__desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  max-width: 530px;
+}
+
+/* Crisp White Horizontal Utility Bar (Inspired by Axis Bank Quick-Action Bar) */
+.portal-pillbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
+}
+
+.portal-pillbar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.portal-pillbar__item:hover {
+  background-color: var(--color-surface-active-nav);
+}
+
+.portal-pillbar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+}
+
+.portal-pillbar__sep {
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-border);
+}
+
+.portal-showcase__figure {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.portal-showcase__frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  background-color: var(--color-surface);
+}
+
+.portal-showcase__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 35%;
+}
+
+.portal-showcase__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.login-media__tag {
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-active-nav);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: 0.7rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.login-media__text {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+/* Right Column: Prominent Floating White Employee Portal Card */
+.portal-auth-col {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.login-card {
+  width: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.login-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.login-card__eyebrow {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-active-nav);
+  color: var(--color-primary);
+  font-size: 0.7rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.login-card__title {
+  font-size: 1.75rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-main);
+  letter-spacing: -0.025em;
+}
+
+.login-card__subtitle {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.login-field-label {
+  font-size: 0.8125rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-main);
+}
+
+.login-admin-note {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border-subtle);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.login-demo-hint {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.login-demo-hint code {
+  font-family: var(--font-mono);
+  color: var(--color-primary);
+  background-color: var(--color-surface-active-nav);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.portal-footer {
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.portal-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Mobile Drawer Nav Links */
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.drawer-nav__link {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-main);
+}
+
+.drawer-nav__link:hover {
+  background-color: var(--color-surface-active-nav);
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. Responsive Rules (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .landing-nav__inner {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .landing-nav__links {
+    gap: 1.5rem;
+  }
+
+  .landing-hero {
+    min-height: 760px;
+    align-items: flex-start;
+    padding-top: calc(var(--header-height) + var(--space-12));
+    padding-bottom: 14rem;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(250, 245, 247, 0.96) 0%,
+        rgba(250, 243, 246, 0.9) 46%,
+        rgba(248, 224, 234, 0.25) 74%,
+        rgba(246, 211, 224, 0) 100%
+      ),
+      url('../assets/images/hero-building.jpg'),
+      linear-gradient(112deg, #faf7f8 0%, #fcf2f6 52%, #f4cedd 100%);
+    background-position: left top, right bottom, center;
+    background-size: 100% 100%, auto 64%, 100% 100%;
+  }
+
+  .portal-topbar__link {
+    display: none;
+  }
+
+  .portal-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  /* Keep the Employee Portal login card FIRST on tablet/mobile */
+  .portal-auth-col {
+    order: -1;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .portal-showcase {
+    max-width: 600px;
+    margin-inline: auto;
+  }
+
+  .portal-showcase__figure {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .landing-nav__links,
+  .landing-nav__cta-desktop {
+    display: none;
+  }
+
+  .landing-nav__mobile-btn {
+    display: inline-flex;
+  }
+
+  .landing-nav__inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .landing-hero {
+    min-height: 660px;
+    padding-top: calc(var(--header-height) + var(--space-8));
+    padding-bottom: 15rem;
+    background-size: 100% 100%, 155% auto, 100% 100%;
+    background-position: left top, right bottom, center;
+  }
+
+  .landing-hero__cta .btn {
+    width: 100%;
+  }
+
+  .landing-band {
+    padding-block: 3rem;
+  }
+
+  .portal-topbar__divider,
+  .portal-topbar__portal-label {
+    display: none;
+  }
+
+  .portal-topbar__ribbon {
+    padding: 0.5rem 0.95rem 0.5rem 0.75rem;
+  }
+
+  .portal-topbar__back-btn span {
+    display: none;
+  }
+
+  .portal-main {
+    padding-block: var(--space-6);
+  }
+
+  .login-card {
+    padding: var(--space-5);
+  }
+
+  .portal-showcase__heading {
+    font-size: 1.65rem;
+  }
+
+  .portal-pillbar {
+    border-radius: var(--radius-md);
+  }
+
+  .portal-pillbar__sep {
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   COMPACT STAKEHOLDER SELECTION SCREEN (#/get-started)
+   ========================================================================== */
+.stakeholder-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+}
+
+.stakeholder-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 1.75rem 1.5rem;
+  box-shadow: 0 12px 32px rgba(41, 34, 42, 0.08);
+}
+
+.stakeholder-card__header {
+  margin-bottom: 1.25rem;
+}
+
+.stakeholder-card__title {
+  margin: 0.25rem 0 0.25rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.stakeholder-card__subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.stakeholder-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.stakeholder-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.stakeholder-option:hover:not(:disabled),
+.stakeholder-option:focus-visible:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft, #fdf5f8);
+  outline: none;
+}
+
+.stakeholder-option:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.stakeholder-option__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stakeholder-option__role {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.stakeholder-option__identity {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.stakeholder-option__arrow {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.stakeholder-card__footer {
+  margin-top: 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}

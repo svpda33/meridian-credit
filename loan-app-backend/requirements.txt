@@ -1,0 +1,24 @@
+# Core Web & Validation
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+pydantic-settings==2.9.1
+python-multipart==0.0.20
+
+# Database & Migrations (Consistent Async MySQL Driver)
+sqlalchemy==2.0.40
+aiomysql==0.2.0
+alembic==1.15.2
+cryptography==44.0.2
+email-validator==2.2.0
+
+# Security & Authentication
+argon2-cffi==23.1.0
+PyJWT==2.10.1
+
+# HTTP Client (Server-to-Server ML API Integration in Later Phase)
+httpx==0.28.1
+
+# Structured Bank Application Forms (Excel .xlsx & Printable PDF)
+openpyxl==3.1.5
+reportlab==5.1.3

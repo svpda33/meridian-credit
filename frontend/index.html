@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meridian Credit — AI-powered loan eligibility and repayment risk decision support platform.">
+  <meta name="theme-color" content="#8b1b41">
+  <title>Meridian Credit | Smarter Credit Decisions</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3L29 16L16 29L3 16L16 3ZM16 9.5L9.5 16L16 22.5L22.5 16L16 9.5Z' fill='%238b1b41'/%3E%3C/svg%3E">
+
+  <!-- Typography: Inter with Segoe UI & Arial fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Meridian Credit Reference Design System -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/pages.css">
+  <link rel="stylesheet" href="./css/workspace.css">
+  <link rel="stylesheet" href="./css/applications.css">
+  <link rel="stylesheet" href="./css/decision-review.css">
+  <link rel="stylesheet" href="./css/reports.css">
+  <link rel="stylesheet" href="./css/audit.css">
+
+  <!-- Chart.js for Dashboard & Risk Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <noscript>
+    <div style="padding: 2rem; font-family: Inter, 'Segoe UI', Arial, sans-serif; text-align: center; color: #29222a;">
+      JavaScript is required to run Meridian Credit.
+    </div>
+  </noscript>
+
+  <!-- Single-Page Application Mount Root -->
+  <div id="app" data-app-root></div>
+
+  <!-- Render injects the production API URL here; local overrides still work. -->
+  <script src="./runtime-config.js"></script>
+
+  <!-- Application Entrypoint -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
