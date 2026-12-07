@@ -17,6 +17,7 @@ import { registerRoute, setFallbackRoute, startRouter, getCurrentPath, navigate 
 import { isBackendModeActive } from './core/config.js';
 import { getCanonicalRoleKey, restoreVerifiedSession } from './services/authService.js';
 import { mountLandingView } from './views/landingView.js';
+import { mountLoginView } from './views/loginView.js';
 import { mountStakeholderSelectView } from './views/stakeholderSelectView.js';
 import { mountOverviewDashboard } from './workspaces/overviewView.js';
 import { mountApplicationsView } from './workspaces/applicationsView.js';
@@ -89,8 +90,8 @@ async function bootstrap() {
 
   registerRoute('/login', {
     render: () => {
-      document.title = 'Select Stakeholder | Meridian Credit';
-      renderView(() => mountStakeholderSelectView(root));
+      document.title = 'Employee Login | Meridian Credit';
+      renderView(() => mountLoginView(root));
     },
   });
 

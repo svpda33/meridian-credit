@@ -142,7 +142,7 @@ export async function apiRequest(path, options = {}) {
   });
 }
 
-export async function downloadAuthenticatedBlob(path, defaultFilename) {
+export async function downloadAuthenticatedBlob(path, defaultFilename, retried = false) {
   const baseUrl = getAppBackendBaseUrl();
   if (!baseUrl) return { ok: false, error: 'Backend URL not configured.' };
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -154,10 +154,10 @@ export async function downloadAuthenticatedBlob(path, defaultFilename) {
     headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
   });
 
-  if (res.status === 401) {
+  if (res.status === 401 && !retried) {
     const refreshed = await attemptSessionRefresh();
     if (refreshed) {
-      return downloadAuthenticatedBlob(path, defaultFilename);
+      return downloadAuthenticatedBlob(path, defaultFilename, true);
     }
     clearDemoAuthSession();
     window.location.hash = '#/login';

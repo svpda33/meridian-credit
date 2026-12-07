@@ -137,11 +137,18 @@ export function mountStakeholderSelectView(root) {
             }
 
             <div class="stakeholder-card__footer">
-              ${
-                backendActive
-                  ? 'Authenticated via FastAPI JWT &amp; MySQL 8 session audit.'
-                  : 'Local preview mode • Start FastAPI backend for MySQL 8 persistence.'
-              }
+              <div>
+                ${
+                  backendActive
+                    ? 'Authenticated via FastAPI JWT &amp; MySQL 8 session audit.'
+                    : 'Local preview mode • Start FastAPI backend for MySQL 8 persistence.'
+                }
+              </div>
+              <div style="margin-top: 0.45rem;">
+                <a href="#/login" data-route="/login" style="color: var(--color-primary); font-weight: 600; text-decoration: none;">
+                  Sign in with Email &amp; Password &rarr;
+                </a>
+              </div>
             </div>
           </section>
         </main>
@@ -199,6 +206,10 @@ export function mountStakeholderSelectView(root) {
       if (isDisposed) return;
       if (res.ok) {
         demoEnabled = res.enabled;
+        if (!demoEnabled) {
+          navigate('/login');
+          return;
+        }
         if (res.stakeholders.length > 0) {
           stakeholders = res.stakeholders;
         }

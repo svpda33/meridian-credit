@@ -277,7 +277,7 @@ function buildOverviewViewModel(snapshotRes, liveApps, backendActive, loadError 
     const counts = [0, 0, 0, 0, 0];
     let scored = 0;
     for (const app of apps || []) {
-      const prob = app.stage2Prediction?.probability;
+      const prob = app.financial?.stage2DefaultProb ?? app.stage2Prediction?.probability;
       if (prob == null || Number.isNaN(Number(prob))) continue;
       const p = Number(prob);
       scored += 1;

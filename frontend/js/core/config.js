@@ -37,7 +37,7 @@ export const APP_CONFIG = Object.freeze({
   // (or replace `null` below with 'http://127.0.0.1:8001' once local MySQL 8 backend is started)
   appBackendBaseUrl: null,
   recommendedLocalBackendUrl: 'http://127.0.0.1:8001',
-  requestTimeoutMs: 20000,
+  requestTimeoutMs: 45000,
   roles: Object.freeze([
     'loan_officer',
     'manager',

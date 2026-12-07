@@ -23,7 +23,7 @@ function getVisibleNavItems(auth) {
         id: 'audit',
         label: 'System Governance',
         route: '/workspace/audit',
-        icon: 'audit',
+        icon: 'clipboardList',
       },
     ];
   }
@@ -35,7 +35,7 @@ function getVisibleNavItems(auth) {
       id: 'new-application',
       label: 'New Application',
       route: '/workspace/applications/new',
-      icon: 'applications',
+      icon: 'filePlus',
     };
     if (appIdx >= 0) {
       base.splice(appIdx + 1, 0, newAppNav);
